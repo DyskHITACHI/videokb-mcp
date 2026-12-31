@@ -6,6 +6,7 @@
 [![MCP](https://img.shields.io/badge/MCP-2024--11--05-7C3AED)](https://modelcontextprotocol.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22C55E.svg)](LICENSE)
 [![CI](https://github.com/DyskHITACHI/videokb-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/DyskHITACHI/videokb-mcp/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/DyskHITACHI/videokb-mcp/badge)](https://scorecard.dev/viewer/?uri=github.com/DyskHITACHI/videokb-mcp)
 
 Find the moment a video explains a specific step. Search indexed captions with SQLite FTS5 and return short, timestamped excerpts to your terminal or MCP client.
 
@@ -59,6 +60,28 @@ videokb search "scarf seam" --limit 5
   }
 }
 ```
+
+## Token-Savings Benchmark (Synthetic)
+
+Run locally with zero dependencies:
+
+```bash
+python3 benchmarks/token_benchmark.py
+```
+
+Measured on a synthetic 50-video English corpus (token counts are rough `chars / 4` estimates):
+
+| Strategy | Avg chars | Est. tokens | Reduction vs full corpus |
+| --- | ---: | ---: | ---: |
+| Full corpus (50 transcripts) | 322,240 | ~80,560 | — |
+| Top 3 full transcripts | — | ~4,824 | 94.0% |
+| `videokb-mcp` FTS5 excerpts (`limit=5`) | 1,189 | ~297 | **99.63%** (`93.84%` vs top 3) |
+
+Average SQLite FTS5 query latency: **0.71 ms**.
+
+## MCP Registry
+
+A manifest for MCP Registry compatibility is included at [`server.json`](server.json).
 
 ## Testing
 

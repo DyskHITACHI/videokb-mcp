@@ -11,6 +11,23 @@ license = { text = "MIT" }
 requires-python = ">=3.10"
 authors = [{ name = "DyskHITACHI" }]
 keywords = ["mcp", "sqlite", "fts5", "youtube", "knowledge-base", "rag", "context-compression"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Text Processing :: Indexing",
+]
+
+[project.urls]
+Homepage = "https://github.com/DyskHITACHI/videokb-mcp"
+Repository = "https://github.com/DyskHITACHI/videokb-mcp"
+Issues = "https://github.com/DyskHITACHI/videokb-mcp/issues"
 
 [project.scripts]
 videokb = "videokb_mcp.cli:main"

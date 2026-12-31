@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "io.github.DyskHITACHI/videokb-mcp",
+  "title": "videokb-mcp",
+  "description": "Zero-dependency stdio MCP server backed by SQLite FTS5 for searching indexed YouTube transcripts.",
+  "repository": {
+    "url": "https://github.com/DyskHITACHI/videokb-mcp",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "videokb-mcp",
+      "version": "0.2.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "VIDEOKB_DIR",
+          "description": "Directory storing video_kb.sqlite and optional transcript files.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

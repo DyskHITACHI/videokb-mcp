@@ -26,6 +26,24 @@ videokb search "scarf seam" --limit 5
 
 Repozytorium zawiera **wyłącznie kod** (bez transkrypcji ani bazy SQLite).
 
+## Benchmark oszczędności tokenów (syntetyczny)
+
+Uruchom lokalnie bez zależności:
+
+```bash
+python3 benchmarks/token_benchmark.py
+```
+
+Wynik dla syntetycznego zbioru 50 angielskich transkrypcji (szacunek `chars / 4`):
+
+| Strategia | Śr. znaków | Szac. tokeny | Redukcja vs cały zbiór |
+| --- | ---: | ---: | ---: |
+| Cały zbiór (50 transkrypcji) | 322 240 | ~80 560 | — |
+| Top 3 pełne transkrypcje | — | ~4 824 | 94,0% |
+| `videokb-mcp` FTS5 (`limit=5`) | 1 189 | ~297 | **99,63%** (`93,84%` vs top 3) |
+
+Średni czas zapytania SQLite FTS5: **0,71 ms**. Manifest dla MCP Registry: [`server.json`](server.json).
+
 ## Testy
 
 ```bash
