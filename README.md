@@ -9,6 +9,18 @@
 
 Find the moment a video explains a specific step. Search indexed captions with SQLite FTS5 and return short, timestamped excerpts to your terminal or MCP client.
 
+**I’m actively developing this project.** [Send me a question, bug report or idea](https://github.com/DyskHITACHI/videokb-mcp/issues/new?template=help.md) in English or Polish. Include the version, steps and expected result. Remove keys, addresses and personal details. [Report vulnerabilities privately](https://github.com/DyskHITACHI/videokb-mcp/security/advisories/new).
+
+## What you can do
+
+Index a tutorial you have permission to use. Search for a phrase, then open the matching timestamp to check the original explanation. A team could turn a training archive into a searchable reference without sending entire transcripts to a model.
+
+| Problem | What to check |
+| --- | --- |
+| No results | Run `videokb stats`. Check for captions and try a shorter phrase in the transcript language. |
+| MCP and CLI disagree | Point both to the same absolute VIDEOKB_DIR and restart the MCP client. |
+| New video fails to index | Check `yt-dlp --version` and caption availability. A metadata entry may lack a transcript. |
+
 ## Features
 
 - **Pure Python stdlib MCP server** (`videokb-mcp`) implementing JSON-RPC 2.0 over stdio — zero heavy SDK dependencies.
