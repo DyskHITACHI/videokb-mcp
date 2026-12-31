@@ -1,15 +1,13 @@
 # videokb-mcp
 
+**English** · [Polski](README.pl.md)
+
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://python.org)
 [![MCP](https://img.shields.io/badge/MCP-2024--11--05-7C3AED)](https://modelcontextprotocol.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22C55E.svg)](LICENSE)
 [![CI](https://github.com/DyskHITACHI/videokb-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/DyskHITACHI/videokb-mcp/actions/workflows/ci.yml)
 
-**Zero-dependency Python stdlib stdio MCP server + SQLite FTS5 YouTube Video Knowledge Base.**
-
-Instead of pasting entire multi-hour video transcripts into an LLM context window (burning tens of thousands of tokens per prompt), `videokb-mcp` indexes subtitles locally into SQLite FTS5 and lets AI agents query only the exact snippets they need.
-
-> **Language:** English | [Polski (README.pl.md)](README.pl.md)
+Find the moment a video explains a specific step. Search indexed captions with SQLite FTS5 and return short, timestamped excerpts to your terminal or MCP client.
 
 ## Features
 

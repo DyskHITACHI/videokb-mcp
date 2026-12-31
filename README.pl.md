@@ -1,10 +1,8 @@
 # videokb-mcp
 
-Bezzależnościowy serwer **MCP (stdio, czysty stdlib Pythona)** oraz lokalna baza wiedzy z transkrypcji YouTube oparta o **SQLite FTS5**.
+[English](README.md) · **Polski**
 
-Oszczędza tokeny kontekstu LLM: zamiast wklejać całe wielogodzinne transkrypcje do promptu, agent odpytuje lokalny indeks FTS5 i pobiera wyłącznie krótkie trafienia.
-
-> **Język:** [English (README.md)](README.md) | Polski
+Znajdź moment, w którym autor filmu pokazuje konkretną czynność. Wyszukiwarka SQLite FTS5 zwraca krótkie fragmenty napisów ze znacznikiem czasu w terminalu lub kliencie MCP.
 
 ## Szybki start
 
