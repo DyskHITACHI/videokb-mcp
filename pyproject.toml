@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "videokb-mcp"
+version = "0.2.0"
+description = "Zero-dependency stdio MCP server and SQLite FTS5 knowledge base for indexing and searching YouTube transcripts to save LLM context tokens."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "DyskHITACHI" }]
+keywords = ["mcp", "sqlite", "fts5", "youtube", "knowledge-base", "rag", "context-compression"]
+
+[project.scripts]
+videokb = "videokb_mcp.cli:main"
+videokb-mcp = "videokb_mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
