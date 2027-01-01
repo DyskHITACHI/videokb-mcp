@@ -72,7 +72,10 @@ class VideoKBMcpTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             db_path = Path(tmp) / "kb.sqlite"
-            with patch.object(cli, "DB_PATH", db_path):
+            real_init_db = cli.init_db
+            # init_db binds DB_PATH as its default when it is defined, so patching
+            # DB_PATH alone would still open the real knowledge base.
+            with patch.object(cli, "init_db", lambda: real_init_db(db_path)):
                 conn = cli.init_db()
                 conn.execute(
                     "INSERT INTO videos(id, url, title, channel, duration, categories_json, summary, status) "
@@ -95,6 +98,18 @@ class VideoKBMcpTests(unittest.TestCase):
                 self.assertEqual(data["query"], "pressure advance")
                 self.assertEqual(len(data["results"]), 1)
                 self.assertEqual(data["results"][0]["id"], "abcde123456")
+
+                buf_id = io.StringIO()
+                with redirect_stdout(buf_id):
+                    cli.cmd_search(argparse.Namespace(query="abcde123456", limit=5, category="", json=True))
+                by_id = json.loads(buf_id.getvalue())
+                self.assertEqual([r["id"] for r in by_id["results"]], ["abcde123456"])
+                self.assertEqual(by_id["results"][0]["categories"], ["PLA"])
+
+                buf_none = io.StringIO()
+                with redirect_stdout(buf_none):
+                    cli.cmd_search(argparse.Namespace(query="zebra", limit=5, category="", json=True))
+                self.assertEqual(json.loads(buf_none.getvalue()), {"query": "zebra", "results": []})
 
                 buf_empty = io.StringIO()
                 with redirect_stdout(buf_empty):
