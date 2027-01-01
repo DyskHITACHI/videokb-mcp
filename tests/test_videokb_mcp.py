@@ -64,6 +64,58 @@ class VideoKBMcpTests(unittest.TestCase):
         tool_names = [t["name"] for t in responses[1]["result"]["tools"]]
         self.assertEqual(tool_names, ["video_kb_search", "video_kb_get_video", "video_kb_add_url", "video_kb_stats"])
 
+    def test_search_cli_json_output(self):
+        import argparse
+        import io
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "kb.sqlite"
+            real_init_db = cli.init_db
+            # init_db binds DB_PATH as its default when it is defined, so patching
+            # DB_PATH alone would still open the real knowledge base.
+            with patch.object(cli, "init_db", lambda: real_init_db(db_path)):
+                conn = cli.init_db()
+                conn.execute(
+                    "INSERT INTO videos(id, url, title, channel, duration, categories_json, summary, status) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    ("abcde123456", "https://youtu.be/abcde123456", "Test Video", "TestCh", 95,
+                     json.dumps(["PLA"]), "Sample summary", "ok"),
+                )
+                conn.execute(
+                    "INSERT INTO segments_fts(video_id, ts, categories, text) VALUES (?, ?, ?, ?)",
+                    ("abcde123456", "00:10", "PLA", "tuning pressure advance for clean corners"),
+                )
+                conn.commit()
+                conn.close()
+
+                buf = io.StringIO()
+                args = argparse.Namespace(query="pressure advance", limit=5, category="", json=True)
+                with redirect_stdout(buf):
+                    cli.cmd_search(args)
+                data = json.loads(buf.getvalue())
+                self.assertEqual(data["query"], "pressure advance")
+                self.assertEqual(len(data["results"]), 1)
+                self.assertEqual(data["results"][0]["id"], "abcde123456")
+
+                buf_id = io.StringIO()
+                with redirect_stdout(buf_id):
+                    cli.cmd_search(argparse.Namespace(query="abcde123456", limit=5, category="", json=True))
+                by_id = json.loads(buf_id.getvalue())
+                self.assertEqual([r["id"] for r in by_id["results"]], ["abcde123456"])
+                self.assertEqual(by_id["results"][0]["categories"], ["PLA"])
+
+                buf_none = io.StringIO()
+                with redirect_stdout(buf_none):
+                    cli.cmd_search(argparse.Namespace(query="zebra", limit=5, category="", json=True))
+                self.assertEqual(json.loads(buf_none.getvalue()), {"query": "zebra", "results": []})
+
+                buf_empty = io.StringIO()
+                with redirect_stdout(buf_empty):
+                    cli.cmd_search(argparse.Namespace(query="   ", limit=5, category="", json=True))
+                self.assertEqual(json.loads(buf_empty.getvalue()), {"query": "", "results": []})
+
 
 if __name__ == "__main__":
     unittest.main()

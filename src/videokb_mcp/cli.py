@@ -434,16 +434,31 @@ def cmd_add(args):
 def cmd_search(args):
     conn = init_db()
     q = args.query.strip()
+    as_json = bool(getattr(args, "json", False))
     if not q:
-        print("Empty query"); return
+        if as_json:
+            print(json.dumps({"query": "", "results": []}, ensure_ascii=False, indent=2))
+        else:
+            print("Empty query")
+        return
     # Direct lookup if user passes an 11-char video ID (handles hyphens like z3zt2E-3L90)
     if re.fullmatch(r"[A-Za-z0-9_-]{11}", q):
         row = conn.execute("SELECT id, title, channel, duration, categories_json, summary FROM videos WHERE id=?", (q,)).fetchone()
         if row:
             vid, title, ch, dur, cats_j, summ = row
-            print(f"- [{vid}] {title} ({ch}, {dur//60}:{dur%60:02d}) @ ID")
-            print(f"  Kategorie: {', '.join(json.loads(cats_j or '[]'))}")
-            print(f"  Fragment:  {summ[:300]}")
+            cats = json.loads(cats_j or "[]")
+            if as_json:
+                print(json.dumps({
+                    "query": q,
+                    "results": [{
+                        "id": vid, "title": title, "channel": ch, "duration": dur,
+                        "categories": cats, "timestamp": "ID", "snippet": (summ or "")[:300],
+                    }],
+                }, ensure_ascii=False, indent=2))
+            else:
+                print(f"- [{vid}] {title} ({ch}, {dur//60}:{dur%60:02d}) @ ID")
+                print(f"  Kategorie: {', '.join(cats)}")
+                print(f"  Fragment:  {summ[:300]}")
             return
     # Split on whitespace and punctuation so '0,28', 'z-offset', 'PLA/PETG' tokenize cleanly for FTS5
     raw_toks = [t for t in re.split(r"[^\w]+", q) if len(t) >= 1]
@@ -462,6 +477,18 @@ def cmd_search(args):
     sql += " ORDER BY bm25(segments_fts) LIMIT ?"
     params.append(args.limit)
     rows = conn.execute(sql, params).fetchall()
+    if as_json:
+        print(json.dumps({
+            "query": q,
+            "results": [
+                {
+                    "id": vid, "title": title, "channel": ch, "duration": dur,
+                    "categories": json.loads(cats_j or "[]"), "timestamp": ts, "snippet": snip,
+                }
+                for vid, title, ch, dur, cats_j, ts, snip in rows
+            ],
+        }, ensure_ascii=False, indent=2))
+        return
     if not rows:
         print(f"No hits for: {q}")
         return
@@ -578,6 +605,7 @@ def main():
     p3.add_argument("query")
     p3.add_argument("--limit", type=int, default=10)
     p3.add_argument("--category", default="")
+    p3.add_argument("--json", action="store_true", help="Emit results as JSON")
     p3.set_defaults(func=cmd_search)
 
     p4 = sp.add_parser("get")

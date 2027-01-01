@@ -44,6 +44,7 @@ videokb add "https://www.youtube.com/watch?v=<VIDEO_ID>"
 
 # Search locally
 videokb search "scarf seam" --limit 5
+videokb search "scarf seam" --json # JSON output for scripts
 ```
 
 ### MCP Client Configuration

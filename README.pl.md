@@ -22,6 +22,7 @@ Dodaj poradnik, do którego masz prawa. Wyszukaj frazę i sprawdź wskazany frag
 pip install -e .
 videokb add "https://www.youtube.com/watch?v=<VIDEO_ID>"
 videokb search "scarf seam" --limit 5
+videokb search "scarf seam" --json # wynik JSON do skryptów
 ```
 
 Repozytorium zawiera **wyłącznie kod** (bez transkrypcji ani bazy SQLite).
